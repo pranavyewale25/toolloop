@@ -1,0 +1,44 @@
+services:
+  gateway:
+    build: .
+    command: ["python", "service.py", "gateway"]
+    environment:
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - catalog
+      - reservations
+      - repairs
+  catalog:
+    build: .
+    command: ["python", "service.py", "catalog"]
+    environment:
+      PORT: "8081"
+      DATABASE: /data/catalog.sqlite3
+    volumes:
+      - catalog_data:/data
+  reservations:
+    build: .
+    command: ["python", "service.py", "reservations"]
+    environment:
+      PORT: "8082"
+      DATABASE: /data/reservations.sqlite3
+      CATALOG_URL: http://catalog:8081
+    volumes:
+      - reservation_data:/data
+    depends_on:
+      - catalog
+  repairs:
+    build: .
+    command: ["python", "service.py", "repairs"]
+    environment:
+      PORT: "8083"
+      DATABASE: /data/repairs.sqlite3
+    volumes:
+      - repair_data:/data
+
+volumes:
+  catalog_data:
+  reservation_data:
+  repair_data:
